@@ -5,7 +5,6 @@ on: [push, pull_request]
 jobs:
   scan:
     runs-on: ubuntu-latest
-    continue-on-error: true
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -13,19 +12,23 @@ jobs:
           fetch-depth: 0
 
       - name: SAST (Semgrep)
-        run: pipx run semgrep scan --config p/python .
+        continue-on-error: true
+        run: pipx run semgrep scan --config p/python --error .
 
       - name: SCA (pip-audit)
+        continue-on-error: true
         run: pipx run pip-audit -r requirements.txt
 
       - name: Secrets (gitleaks)
+        continue-on-error: true
         uses: gitleaks/gitleaks-action@v2
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
       - name: DAST (ZAP Baseline)
+        continue-on-error: true
         run: |
-          pip install flask==2.2.0
+          pip install -r requirements.txt
           python app.py &
           sleep 3
           docker run --rm --network host -v $PWD:/zap/wrk:rw \
