@@ -30,5 +30,5 @@ def login():
 
 
 if __name__ == "__main__":
-    # Справжня знахідка SAST: увімкнений debug=True
-    app.run(port=5001, debug=True)
+    # Справжня знахідка SAST: увімкнений debug=False
+    app.run(port=5001, debug=False)
