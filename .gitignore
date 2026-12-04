@@ -1,0 +1,6 @@
+.venv/
+__pycache__/
+*.pyc
+zap.html
+zap.yaml
+*.sqlite3

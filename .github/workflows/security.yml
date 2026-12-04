@@ -1,0 +1,33 @@
+name: Security Pipeline
+
+on: [push, pull_request]
+
+jobs:
+  scan:
+    runs-on: ubuntu-latest
+    continue-on-error: true
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: SAST (Semgrep)
+        run: pipx run semgrep scan --config p/python .
+
+      - name: SCA (pip-audit)
+        run: pipx run pip-audit -r requirements.txt
+
+      - name: Secrets (gitleaks)
+        uses: gitleaks/gitleaks-action@v2
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: DAST (ZAP Baseline)
+        run: |
+          pip install flask==2.2.0
+          python app.py &
+          sleep 3
+          docker run --rm --network host -v $PWD:/zap/wrk:rw \
+            ghcr.io/zaproxy/zaproxy:stable \
+            zap-baseline.py -t http://localhost:5001 -I
